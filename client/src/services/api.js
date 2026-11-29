@@ -2,7 +2,7 @@
 const API_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-import { clearAuthToken, getAuthToken } from './authSession';
+import { clearAuthRole, clearAuthToken, getAuthToken } from './authSession';
 
 async function request(path, options = {}) {
   const token = getAuthToken();
@@ -29,6 +29,7 @@ async function request(path, options = {}) {
       path !== '/auth/resend-verification'
     ) {
       clearAuthToken();
+      clearAuthRole();
       window.location.href = '/login';
     }
 

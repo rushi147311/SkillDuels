@@ -21,6 +21,11 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    role: {
+      type: String,
+      enum: ["player", "admin"],
+      default: "player",
+    },
     emailVerified: {
       type: Boolean,
       default: false,
@@ -29,6 +34,10 @@ const userSchema = new mongoose.Schema(
     emailVerificationExpires: Date,
     passwordResetToken: String,
     passwordResetExpires: Date,
+    activeSessionId: {
+      type: String,
+      default: null,
+    },
     tokenVersion: {
       type: Number,
       default: 0,

@@ -13,7 +13,11 @@ const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'default_secret');
     const user = await User.findById(decoded.id).select('-password');
 
-    if (!user || (decoded.tokenVersion ?? 0) !== user.tokenVersion) {
+    if (
+      !user ||
+      (decoded.tokenVersion ?? 0) !== user.tokenVersion ||
+      (user.activeSessionId && decoded.sessionId !== user.activeSessionId)
+    ) {
       return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
     }
 
@@ -34,7 +38,11 @@ const optionalProtect = async (req, res, next) => {
   try {
     const decoded = jwt.verify(authorization.split(' ')[1], process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).select('-password');
-    if (!user || (decoded.tokenVersion ?? 0) !== user.tokenVersion) {
+    if (
+      !user ||
+      (decoded.tokenVersion ?? 0) !== user.tokenVersion ||
+      (user.activeSessionId && decoded.sessionId !== user.activeSessionId)
+    ) {
       return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
     }
 
@@ -46,4 +54,15 @@ const optionalProtect = async (req, res, next) => {
   }
 };
 
-module.exports = { protect, optionalProtect };
+const requireRole = (...allowedRoles) => (req, res, next) => {
+  if (!req.user || !allowedRoles.includes(req.user.role)) {
+    return res.status(403).json({
+      success: false,
+      message: "You do not have permission to access this resource.",
+    });
+  }
+
+  return next();
+};
+
+module.exports = { protect, optionalProtect, requireRole };

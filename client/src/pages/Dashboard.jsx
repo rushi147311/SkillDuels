@@ -74,9 +74,6 @@ export default function Dashboard({
         </div>
 
         <div className="dashboard-header-actions">
-          <div className="live-pill">
-            <span /> Live competition
-          </div>
           <LogoutButton className="logout-button" />
         </div>
       </header>

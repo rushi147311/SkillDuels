@@ -8,7 +8,6 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 const Category = require("./models/Category");
 const Question = require("./models/Question");
 
-// correctAnswer is the zero-based index of the correct option.
 const questionBank = [
   // GENERAL KNOWLEDGE
   ["General Knowledge", "Which is the largest ocean in the world?", ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"], 3, "Easy"],
