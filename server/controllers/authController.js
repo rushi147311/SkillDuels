@@ -28,6 +28,7 @@ const getSafeUser = (user) => {
     "emailVerificationExpires",
     "passwordResetToken",
     "passwordResetExpires",
+    "activeSessionId",
   ].forEach((field) => delete safeUser[field]);
 
   return safeUser;
@@ -339,6 +340,7 @@ const resetPassword = async (req, res) => {
     user.password = password;
     user.passwordResetToken = undefined;
     user.passwordResetExpires = undefined;
+    user.activeSessionId = null;
     user.tokenVersion += 1;
 
     await user.save();
@@ -360,7 +362,7 @@ const resetPassword = async (req, res) => {
 
 const login = async (req, res) => {
   try {
-    const { identifier, password } = req.body;
+    const { identifier, password, role } = req.body;
 
     if (
       typeof identifier !== "string" ||
@@ -400,6 +402,20 @@ const login = async (req, res) => {
       });
     }
 
+    if (role === "admin" && user.role !== "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "This account does not have administrator access.",
+      });
+    }
+
+    if (role === "player" && user.role !== "player") {
+      return res.status(403).json({
+        success: false,
+        message: "Invalid credentials.",
+      });
+    }
+
     if (!user.emailVerified) {
       return res.status(403).json({
         success: false,
@@ -408,10 +424,24 @@ const login = async (req, res) => {
       });
     }
 
+    if (user.activeSessionId) {
+      return res.status(409).json({
+        success: false,
+        message: "This account is already logged in on another device. Log out there first.",
+        code: "ALREADY_LOGGED_IN",
+      });
+    }
+
+    const activeSessionId = createToken();
+    user.activeSessionId = activeSessionId;
+    await user.save();
+
     const token = jwt.sign(
       {
         id: user._id,
         tokenVersion: user.tokenVersion,
+        role: user.role,
+        sessionId: activeSessionId,
       },
       process.env.JWT_SECRET || "default_secret",
       { expiresIn: "30d" }
@@ -451,7 +481,10 @@ const logout = async (req, res) => {
   try {
     await User.updateOne(
       { _id: req.user._id },
-      { $inc: { tokenVersion: 1 } }
+      {
+        $inc: { tokenVersion: 1 },
+        $set: { activeSessionId: null },
+      }
     );
 
     return res.status(200).json({

@@ -58,13 +58,14 @@ io.use(async (socket, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findById(decoded.id).select(
-      'emailVerified tokenVersion'
+      'emailVerified tokenVersion activeSessionId'
     );
 
     if (
       !user ||
       !user.emailVerified ||
-      (decoded.tokenVersion ?? 0) !== user.tokenVersion
+      (decoded.tokenVersion ?? 0) !== user.tokenVersion ||
+      (user.activeSessionId && decoded.sessionId !== user.activeSessionId)
     ) {
       next(new Error('Not authorized'));
       return;

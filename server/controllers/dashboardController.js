@@ -21,7 +21,7 @@ const getScoreForPlayer = (match, playerId) => {
 };
 
 const getLeaderboard = async (viewerId = null) => {
-  const leaderboardUsers = await User.find()
+  const leaderboardUsers = await User.find({ role: { $ne: 'admin' } })
     .select('username createdAt')
     .sort({ username: 1 })
     .limit(50);
@@ -150,7 +150,7 @@ const getPublicLeaderboard = async (req, res) => {
   try {
     const [leaderboard, totalPlayers] = await Promise.all([
       getLeaderboard(req.user?._id),
-      User.countDocuments(),
+      User.countDocuments({ role: { $ne: 'admin' } }),
     ]);
 
     return res.json({
@@ -215,7 +215,7 @@ const getDashboard = async (req, res) => {
         .limit(8)
         .populate('players', 'username'),
 
-      User.countDocuments(),
+      User.countDocuments({ role: { $ne: 'admin' } }),
     ]);
 
     const currentPlayerStats =

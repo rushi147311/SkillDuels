@@ -2,6 +2,7 @@ import { useCallback, useState, useEffect } from 'react';
 import axios from 'axios';
 import './AdminPage.css';
 import LogoutButton from '../../components/LogoutButton';
+import { getAuthToken } from '../../services/authSession';
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/admin`;
 
@@ -11,6 +12,9 @@ function AdminPage() {
   const [categories, setCategories] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const adminHeaders = () => ({
+    Authorization: `Bearer ${getAuthToken()}`,
+  });
 
   // Category Form State
   const [categoryName, setCategoryName] = useState('');
@@ -24,7 +28,9 @@ function AdminPage() {
   const [difficulty, setDifficulty] = useState('medium');
 
   const getCategories = useCallback(async () => {
-    const res = await axios.get(`${API_BASE_URL}/categories`);
+    const res = await axios.get(`${API_BASE_URL}/categories`, {
+      headers: adminHeaders(),
+    });
     return res.data.data || [];
   }, []);
 
@@ -39,7 +45,9 @@ function AdminPage() {
   }, [getCategories]);
 
   const getQuestions = useCallback(async (catId) => {
-    const res = await axios.get(`${API_BASE_URL}/questions/category/${catId}`);
+    const res = await axios.get(`${API_BASE_URL}/questions/category/${catId}`, {
+      headers: adminHeaders(),
+    });
     return res.data.data || [];
   }, []);
 
@@ -85,7 +93,11 @@ function AdminPage() {
     e.preventDefault();
     if (!categoryName.trim()) return alert('Category name is required');
     try {
-      await axios.post(`${API_BASE_URL}/categories`, { name: categoryName, description: categoryDesc });
+      await axios.post(
+        `${API_BASE_URL}/categories`,
+        { name: categoryName, description: categoryDesc },
+        { headers: adminHeaders() }
+      );
       setCategoryName('');
       setCategoryDesc('');
       fetchCategories();
@@ -99,7 +111,9 @@ function AdminPage() {
   const handleDeleteCategory = async (id) => {
     if (!window.confirm('Delete this category?')) return;
     try {
-      await axios.delete(`${API_BASE_URL}/categories/${id}`);
+      await axios.delete(`${API_BASE_URL}/categories/${id}`, {
+        headers: adminHeaders(),
+      });
       fetchCategories();
     } catch (err) {
       console.error('Error deleting category:', err);
@@ -119,13 +133,17 @@ function AdminPage() {
     if (options.some(opt => opt.trim() === '')) return alert('Fill all 4 options');
 
     try {
-      await axios.post(`${API_BASE_URL}/questions`, {
-        categoryId: selectedCatId,
-        questionText,
-        options,
-        correctAnswer: Number(correctAnswer),
-        difficulty
-      });
+      await axios.post(
+        `${API_BASE_URL}/questions`,
+        {
+          categoryId: selectedCatId,
+          questionText,
+          options,
+          correctAnswer: Number(correctAnswer),
+          difficulty
+        },
+        { headers: adminHeaders() }
+      );
       setQuestionText('');
       setOptions(['', '', '', '']);
       fetchQuestions(selectedCatId);
@@ -139,7 +157,9 @@ function AdminPage() {
   const handleDeleteQuestion = async (id) => {
     if (!window.confirm('Delete this question?')) return;
     try {
-      await axios.delete(`${API_BASE_URL}/questions/${id}`);
+      await axios.delete(`${API_BASE_URL}/questions/${id}`, {
+        headers: adminHeaders(),
+      });
       fetchQuestions(selectedCatId);
     } catch (err) {
       console.error('Error deleting question:', err);

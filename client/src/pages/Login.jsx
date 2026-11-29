@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { login, resendVerification } from '../services/api';
-import { setAuthToken } from '../services/authSession';
+import { setAuthRole, setAuthToken } from '../services/authSession';
 import AuthLayout from '../components/AuthLayout';
 import { connectSocket } from '../services/socket';
 
@@ -13,6 +13,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [canResendVerification, setCanResendVerification] = useState(false);
+  const [role, setRole] = useState('player');
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -23,7 +24,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await login({ identifier, password });
+      const response = await login({ identifier, password, role });
 
       if (response.success && response.token) {
         // Clear any previous session before saving the new login.
@@ -32,6 +33,7 @@ export default function Login() {
 
         // Use the shared auth helper to keep token handling consistent.
         setAuthToken(response.token);
+        setAuthRole(response.data?.role || role);
 
         // Save the player ID when the API returns it.
         const playerId = response.data?._id;
@@ -43,7 +45,7 @@ export default function Login() {
 
         setIdentifier('');
         setPassword('');
-        navigate('/', { replace: true });
+        navigate(role === 'admin' ? '/admin' : '/', { replace: true });
       } else {
         setError(response.message || 'Login failed');
       }
@@ -74,6 +76,33 @@ export default function Login() {
       subtitle="Login to your account to continue."
     >
       <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
+        <div className="login-role-switch" role="radiogroup" aria-label="Login type">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={role === 'player'}
+            className={role === 'player' ? 'active' : ''}
+            onClick={() => {
+              setRole('player');
+              setError('');
+            }}
+          >
+            Player
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={role === 'admin'}
+            className={role === 'admin' ? 'active' : ''}
+            onClick={() => {
+              setRole('admin');
+              setError('');
+            }}
+          >
+            Admin
+          </button>
+        </div>
+
         <label htmlFor="identifier">Email or Username</label>
         <input
           id="identifier"
@@ -126,7 +155,7 @@ export default function Login() {
           disabled={loading}
           style={{ marginTop: '20px' }}
         >
-          {loading ? 'Logging in...' : 'Login'} <span>?</span>
+          {loading ? 'Logging in...' : 'Login'} <span></span>
         </button>
 
         <div className="or-divider">OR</div>

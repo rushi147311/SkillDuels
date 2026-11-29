@@ -73,7 +73,7 @@ export default function Register() {
         {message && <p className="form-success" role="status">{message}</p>}
 
         <button className="primary-button" type="submit" disabled={loading} style={{ marginTop: '20px' }}>
-          {loading ? 'Creating Account...' : 'Create Account'} <span>→</span>
+          {loading ? 'Creating Account...' : 'Create Account'} 
         </button>
 
         <div className="or-divider">OR</div>

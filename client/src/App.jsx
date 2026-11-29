@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import "./App.css";
 import { connectSocket } from "./services/socket";
-import { clearAuthToken, getAuthToken } from "./services/authSession";
+import { clearAuthToken, clearAuthRole, getAuthRole, getAuthToken } from "./services/authSession";
 
 import QuizScreen from "./pages/QuizScreen";
 import ResultScreen from "./pages/ResultScreen";
@@ -71,6 +71,7 @@ function GameContainer() {
         if (!active) return;
 
         clearAuthToken();
+        clearAuthRole();
         window.location.href = "/login";
       });
 
@@ -190,6 +191,7 @@ function GameSession({ playerId }) {
   if (!matchData && !sharedResult) {
     return (
       <Dashboard
+        playerId={playerId}
         onJoinRoom={handleJoinRoom}
         onOpenRoom={handleOpenRoom}
         joinRoomLoading={loading}
@@ -218,7 +220,7 @@ function GameSession({ playerId }) {
       <div className="duel-app quiz-page">
         <header className="topbar">
           <div className="brand">
-            <span className="brand-mark">?</span>
+            <span className="brand-mark" aria-hidden="true">⚡</span>
             Skill<span>Duels</span>
           </div>
 
@@ -276,7 +278,7 @@ function GameSession({ playerId }) {
     <div className="duel-app quiz-page">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">?</span>
+          <span className="brand-mark" aria-hidden="true">⚡</span>
           Skill<span>Duels</span>
         </div>
 
@@ -332,11 +334,25 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const ProtectedAdminRoute = ({ children }) => {
+  const token = getAuthToken();
+
+  if (!token) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (getAuthRole() !== "admin") {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+};
+
 function App() {
   useEffect(() => {
     const syncSocketAuthentication = (event) => {
       if (!event || event.key === "skillDuelsToken") {
-        connectSocket(localStorage.getItem("skillDuelsToken"));
+        connectSocket(getAuthToken());
       }
     };
 
@@ -361,9 +377,9 @@ function App() {
         <Route
           path="/admin"
           element={
-            <ProtectedRoute>
+            <ProtectedAdminRoute>
               <AdminPage />
-            </ProtectedRoute>
+            </ProtectedAdminRoute>
           }
         />
         <Route

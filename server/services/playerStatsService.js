@@ -11,7 +11,9 @@ const getPlayerLevel = (xp) => {
 
 const getPlayerStats = async () => {
   const [users, completedMatches] = await Promise.all([
-    User.find({}, { _id: 1, username: 1 }).sort({ username: 1 }).lean(),
+    User.find({ role: { $ne: 'admin' } }, { _id: 1, username: 1 })
+      .sort({ username: 1 })
+      .lean(),
     Match.find({ status: 'Completed' }).lean(),
   ]);
 
@@ -54,18 +56,8 @@ const getPlayerStats = async () => {
     }
 
     const recordMatch = (playerId) => {
-      const entry = statsByPlayerId.get(playerId) || {
-        id: playerId,
-        username: `Player ${playerId.slice(-4)}`,
-        xp: 0,
-        matches: 0,
-        wins: 0,
-        winRate: 0,
-      };
-
-      if (!statsByPlayerId.has(playerId)) {
-        statsByPlayerId.set(playerId, entry);
-      }
+      const entry = statsByPlayerId.get(playerId);
+      if (!entry) return;
 
       entry.matches += 1;
 
