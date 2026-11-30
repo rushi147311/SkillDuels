@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import "./App.css";
 import { connectSocket } from "./services/socket";
 import { clearAuthToken, clearAuthRole, getAuthRole, getAuthToken } from "./services/authSession";
@@ -48,6 +48,7 @@ const getSharedResult = () => {
 
 function GameContainer() {
   const [playerId, setPlayerId] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token = getAuthToken();
@@ -72,13 +73,13 @@ function GameContainer() {
 
         clearAuthToken();
         clearAuthRole();
-        window.location.href = "/login";
+        navigate("/login", { replace: true });
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [navigate]);
 
   if (!playerId) {
     return <div className="dashboard-loading">Loading your account...</div>;
@@ -348,6 +349,18 @@ const ProtectedAdminRoute = ({ children }) => {
   return children;
 };
 
+function AuthExpirationHandler() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleAuthExpired = () => navigate("/login", { replace: true });
+    window.addEventListener("skillduels:auth-expired", handleAuthExpired);
+    return () => window.removeEventListener("skillduels:auth-expired", handleAuthExpired);
+  }, [navigate]);
+
+  return null;
+}
+
 function App() {
   useEffect(() => {
     const syncSocketAuthentication = (event) => {
@@ -366,6 +379,7 @@ function App() {
 
   return (
     <>
+      <AuthExpirationHandler />
       <FriendNotifications />
       <Routes>
         <Route path="/login" element={<Login />} />

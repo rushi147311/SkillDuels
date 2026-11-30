@@ -30,7 +30,7 @@ async function request(path, options = {}) {
     ) {
       clearAuthToken();
       clearAuthRole();
-      window.location.href = '/login';
+      window.dispatchEvent(new CustomEvent('skillduels:auth-expired'));
     }
 
     const error = new Error(

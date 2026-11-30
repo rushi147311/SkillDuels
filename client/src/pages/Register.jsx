@@ -35,7 +35,7 @@ export default function Register() {
   };
 
   return (
-    <AuthLayout title="Start a Duel" subtitle="Create a room and invite your opponent.">
+    <AuthLayout title="Create Your Account" subtitle="Register to start playing SkillDuels.">
       <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
         <label htmlFor="username">Username</label>
         <input 
@@ -78,10 +78,12 @@ export default function Register() {
 
         <div className="or-divider">OR</div>
 
-        <Link to="/login" style={{ display: 'block', textDecoration: 'none' }}>
-          <button type="button" className="secondary-button" style={{ marginTop: '0' }}>
-            Login to Existing
-          </button>
+        <Link
+          to="/login"
+          className="secondary-button"
+          style={{ display: 'block', marginTop: '0', textDecoration: 'none' }}
+        >
+          Login to Existing
         </Link>
       </form>
     </AuthLayout>

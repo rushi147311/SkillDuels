@@ -162,15 +162,10 @@ export default function Login() {
 
         <Link
           to="/register"
-          style={{ display: 'block', textDecoration: 'none' }}
+          className="secondary-button"
+          style={{ display: 'block', marginTop: '0', textDecoration: 'none' }}
         >
-          <button
-            type="button"
-            className="secondary-button"
-            style={{ marginTop: '0' }}
-          >
-            Create an Account
-          </button>
+          Create an Account
         </Link>
       </form>
     </AuthLayout>
